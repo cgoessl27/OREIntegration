@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Utilities">
+      <UniqueIdentifier>{cca4257a-dea9-4627-9efc-6344034b678e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Data">
+      <UniqueIdentifier>{b77d8f50-b80e-4a63-b527-7be2ad2a3b22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Data\ExcelLink">
+      <UniqueIdentifier>{f13a2272-23ca-46f8-949e-070c81f0482a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Traits">
+      <UniqueIdentifier>{2a3e348e-31ae-4cf5-9389-35b31dd2553e}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\Utilities\Arguments.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Exception.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\OperUtils.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\VariantUtils.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\Specification.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Utilities.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\ExcelLink.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Traits\Traits.h">
+      <Filter>Traits</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\Variant.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\Utilities\Arguments.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Exception.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\OperUtils.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\VariantUtils.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\Specification.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Utilities.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\ExcelLink.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\OREIntegration.cpp" />
+    <ClCompile Include="..\src\OREApp.cpp" />
+    <ClCompile Include="..\src\Traits\Traits.cpp">
+      <Filter>Traits</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\Variant.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+LIBRARY OREXl.xll
+EXPORTS
+	OREIntFunction
+	OREIntQuery
+	OREIntResult
+	OREIntGeneric
+	OI_Function
+	OI_Link
+	OI_Result
+	OI_Query
+	OI_Generic
+	OI_Function_VBA
+	OI_Result_VBA
+	OI_Query_VBA
+	OI_Generic_VBA
+	xlAutoOpen
+	xlAutoClose
+	xlAutoRemove
+	xlAutoFree
+	

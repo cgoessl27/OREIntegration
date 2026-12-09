@@ -1,0 +1,15 @@
+LIBRARY ORER.dll
+EXPORTS
+	OI_Function_R 	@1
+	OI_Query_R		@2
+	OI_Result_R		@3
+	OI_Generic_R	@4
+    _ORER_OI_Function_R 	@5
+	_ORER_OI_Query_R		@6
+	_ORER_OI_Result_R		@7
+	_ORER_OI_Generic_R		@8
+	R_init_ORER @9
+	
+	
+	
+	

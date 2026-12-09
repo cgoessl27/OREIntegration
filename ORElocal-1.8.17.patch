@@ -1,0 +1,732 @@
+diff --git a/App/CMakeLists.txt b/App/CMakeLists.txt
+index 95f1c4179..548d57f0a 100644
+--- a/App/CMakeLists.txt
++++ b/App/CMakeLists.txt
+@@ -1,5 +1,8 @@
+ add_executable(ore ore.cpp)
+ target_link_libraries(ore PUBLIC ${OREA_LIB_NAME} Boost::program_options)
++if (NOT MSVC)
++    target_link_libraries(ore PUBLIC bcrypt ws2_32)
++endif()
+ msvc_wpo_options(ore Release RelWithDebInfo)
+ 
+ install(TARGETS ore
+diff --git a/App/ore.cpp b/App/ore.cpp
+index e7acc713b..902e21a0a 100644
+--- a/App/ore.cpp
++++ b/App/ore.cpp
+@@ -24,7 +24,7 @@
+ #pragma warning(disable : 4503)
+ #endif
+ 
+-
++#include <ql/userconfig.hpp>
+ #include <orea/app/oreapp.hpp>
+ 
+ #include <orea/app/initbuilders.hpp>
+@@ -48,8 +48,8 @@ namespace po = boost::program_options;
+ #include <boost/config/auto_link.hpp>
+ #define BOOST_LIB_NAME boost_date_time
+ #include <boost/config/auto_link.hpp>
+-#define BOOST_LIB_NAME boost_system
+-#include <boost/config/auto_link.hpp>
++//#define BOOST_LIB_NAME boost_system
++//#include <boost/config/auto_link.hpp>
+ #define BOOST_LIB_NAME boost_program_options
+ #include <boost/config/auto_link.hpp>
+ #define BOOST_LIB_NAME boost_timer
+diff --git a/CMakePresets.json b/CMakePresets.json
+index 4ba3c86c9..74e161784 100644
+--- a/CMakePresets.json
++++ b/CMakePresets.json
+@@ -1,6 +1,32 @@
+ {
+     "version": 3,
+     "configurePresets": [
++        {
++            "name": "ucrt64",
++            "binaryDir": "${sourceDir}/build",
++            "generator": "Ninja Multi-Config",
++            "cacheVariables": {
++                "CMAKE_C_COMPILER": "gcc.exe",
++                "CMAKE_CXX_COMPILER": "g++.exe",
++                "CMAKE_BUILD_TYPE": "Release",
++                "CMAKE_POSITION_INDEPENDENT_CODE": true,
++                "BOOST_INCLUDEDIR": "$env{BOOST}",
++                "BOOST_LIBRARYDIR": "$env{BOOST_LIB64}",
++                "Boost_USE_STATIC_RUNTIME": false,
++                "Boost_USE_STATIC_LIBS": true,
++                "Boost_USE_MULTITHREADED": true,
++                "QL_BUILD_EXAMPLES": false,
++                "QL_BUILD_TEST_SUITE": false,
++                "QL_BUILD_BENCHMARK": false,
++                "QL_ENABLE_SESSIONS": true,
++                "BUILD_SHARED_LIBS": false,
++                "ORE_BUILD_DOC": false
++            },
++            "architecture": {
++                "value": "x64",
++                "strategy": "external"
++            }
++        },
+         {
+             "name": "windows-common",
+             "hidden": true,
+@@ -13,6 +39,7 @@
+                 "MSVC_WHOLE_PROGRAM_OPTIMIZATION": true,
+                 "QL_ENABLE_SESSIONS": true,
+                 "ORE_BUILD_DOC": false,
++                "ORE_USE_ZLIB": false,
+                 "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+             },
+             "architecture": {
+@@ -41,7 +68,7 @@
+             "name": "windows-msvc-x64-base",
+             "hidden": true,
+             "inherits": "windows-common",
+-            "generator": "Visual Studio 17 2022",
++            "generator": "Visual Studio 18 2026",
+             "architecture": {
+                 "value": "x64",
+                 "strategy": "set"
+diff --git a/ORE-SWIG/CMakePresets.json b/ORE-SWIG/CMakePresets.json
+index f21999c67..39ddcd074 100644
+--- a/ORE-SWIG/CMakePresets.json
++++ b/ORE-SWIG/CMakePresets.json
+@@ -43,7 +43,7 @@
+             "name": "windows-msvc-x64-base",
+             "hidden": true,
+             "inherits": "windows-common",
+-            "generator": "Visual Studio 17 2022",
++            "generator": "Visual Studio 18 2026",
+             "cacheVariables": {
+                 "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+             },
+diff --git a/ORE-SWIG/QuantExt-SWIG/SWIG/qle_termstructures.i b/ORE-SWIG/QuantExt-SWIG/SWIG/qle_termstructures.i
+index 0ee822af0..4fb532d48 100644
+--- a/ORE-SWIG/QuantExt-SWIG/SWIG/qle_termstructures.i
++++ b/ORE-SWIG/QuantExt-SWIG/SWIG/qle_termstructures.i
+@@ -209,8 +209,8 @@ class SwaptionVolatilityConstantSpread : public SwaptionVolatilityStructure {
+ 
+ namespace QuantExt {
+ Real convertSwaptionVolatility(const Date& asof, const Period& optionTenor, const Period& swapTenor,
+-                               const ext::shared_ptr<SwapIndex>& swapIndexBase,
+-                               const ext::shared_ptr<SwapIndex>& shortSwapIndexBase, const DayCounter volDayCounter,
++                               const QuantLib::ext::shared_ptr<SwapIndex>& swapIndexBase,
++                               const QuantLib::ext::shared_ptr<SwapIndex>& shortSwapIndexBase, const DayCounter volDayCounter,
+                                const Real strikeSpread, const Real inputVol, const QuantLib::VolatilityType inputType,
+                                const Real inputShift, const QuantLib::VolatilityType outputType,
+                                const Real outputShift);
+diff --git a/OREAnalytics/orea/app/oreapp.hpp b/OREAnalytics/orea/app/oreapp.hpp
+index 2ba91f849..c4104b193 100644
+--- a/OREAnalytics/orea/app/oreapp.hpp
++++ b/OREAnalytics/orea/app/oreapp.hpp
+@@ -77,7 +77,9 @@ public:
+     std::set<std::string> getMarketCubeNames();
+     QuantLib::ext::shared_ptr<AggregationScenarioData> getMarketCube(std::string cubeName);
+ 
+-    std::vector<std::string> getErrors();
++    QuantLib::ext::shared_ptr<AnalyticsManager> getAnalyticsManager(void) { return analyticsManager_; }
++
++     std::vector<std::string> getErrors();
+ 
+     QuantLib::ext::shared_ptr<BufferLogger> getLogger(const std::string& name);
+ 
+diff --git a/OREAnalytics/orea/auto_link.hpp b/OREAnalytics/orea/auto_link.hpp
+index b9c5aa06d..c859806b4 100644
+--- a/OREAnalytics/orea/auto_link.hpp
++++ b/OREAnalytics/orea/auto_link.hpp
+@@ -24,12 +24,16 @@
+ #ifdef _DLL
+ #if defined(_DEBUG)
+ #define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT "-gd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT "-rd"
+ #else
+ #define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT
+ #endif
+ #else
+ #if defined(_DEBUG)
+ #define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT "-sgd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT "-srd"
+ #else
+ #define OPEN_SOURCE_RISKANALYTICS_LIB_RT_OPT "-s"
+ #endif
+diff --git a/OREAnalytics/orea/cube/npvcube.hpp b/OREAnalytics/orea/cube/npvcube.hpp
+index 87d023fbd..f725f518f 100644
+--- a/OREAnalytics/orea/cube/npvcube.hpp
++++ b/OREAnalytics/orea/cube/npvcube.hpp
+@@ -27,6 +27,7 @@
+ #include <ql/errors.hpp>
+ #include <ql/time/date.hpp>
+ #include <ql/types.hpp>
++#include <algorithm>
+ #include <vector>
+ #include <map>
+ #include <set>
+diff --git a/OREAnalytics/orea/cube/npvsensicube.hpp b/OREAnalytics/orea/cube/npvsensicube.hpp
+index ccb98a676..8a6bbb0d4 100644
+--- a/OREAnalytics/orea/cube/npvsensicube.hpp
++++ b/OREAnalytics/orea/cube/npvsensicube.hpp
+@@ -23,6 +23,7 @@
+ 
+ #pragma once
+ 
++#include <algorithm>
+ #include <map>
+ #include <orea/cube/npvcube.hpp>
+ #include <ql/time/date.hpp>
+diff --git a/OREAnalytics/orea/engine/marketriskreport.cpp b/OREAnalytics/orea/engine/marketriskreport.cpp
+index 0cc285c6f..b232096a3 100644
+--- a/OREAnalytics/orea/engine/marketriskreport.cpp
++++ b/OREAnalytics/orea/engine/marketriskreport.cpp
+@@ -28,6 +28,8 @@
+ #include <ql/math/matrixutilities/pseudosqrt.hpp>
+ #include <ql/math/matrixutilities/symmetricschurdecomposition.hpp>
+ 
++#include <boost/thread/mutex.hpp>
++
+ #include <regex>
+ 
+ using namespace QuantLib;
+diff --git a/OREAnalytics/orea/scenario/cvascenario.hpp b/OREAnalytics/orea/scenario/cvascenario.hpp
+index cfa1b9a81..02988868b 100644
+--- a/OREAnalytics/orea/scenario/cvascenario.hpp
++++ b/OREAnalytics/orea/scenario/cvascenario.hpp
+@@ -77,6 +77,7 @@ private:
+         ar& keytype;
+         ar& name;
+         ar& index;
++        ar& period;
+     }
+ };
+ 
+diff --git a/OREAnalytics/test/CMakeLists.txt b/OREAnalytics/test/CMakeLists.txt
+index 354d3cf84..2611ff34d 100644
+--- a/OREAnalytics/test/CMakeLists.txt
++++ b/OREAnalytics/test/CMakeLists.txt
+@@ -35,6 +35,9 @@ target_link_libraries(orea-test-suite
+         ${ORE_TEST_UTIL_NAME}
+         ${ORE_TEST_LOG_NAME}
+ )
++if (NOT MSVC)
++    target_link_libraries(orea-test-suite PRIVATE bcrypt ws2_32)
++endif()
+ 
+ if (ORE_ENABLE_PARALLEL_UNIT_TEST_RUNNER)
+     target_compile_definitions(orea-test-suite PRIVATE ORE_ENABLE_PARALLEL_UNIT_TEST_RUNNER)
+diff --git a/OREData/ored/auto_link.hpp b/OREData/ored/auto_link.hpp
+index 1cfd149c0..3d11a65b7 100644
+--- a/OREData/ored/auto_link.hpp
++++ b/OREData/ored/auto_link.hpp
+@@ -24,12 +24,16 @@
+ #ifdef _DLL
+ #if defined(_DEBUG)
+ #define OPEN_SOURCE_RISKDATA_LIB_RT_OPT "-gd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define OPEN_SOURCE_RISKDATA_LIB_RT_OPT "-rd"
+ #else
+ #define OPEN_SOURCE_RISKDATA_LIB_RT_OPT
+ #endif
+ #else
+ #if defined(_DEBUG)
+ #define OPEN_SOURCE_RISKDATA_LIB_RT_OPT "-sgd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define OPEN_SOURCE_RISKDATA_LIB_RT_OPT "-srd"
+ #else
+ #define OPEN_SOURCE_RISKDATA_LIB_RT_OPT "-s"
+ #endif
+diff --git a/OREData/ored/marketdata/inflationcurve.cpp b/OREData/ored/marketdata/inflationcurve.cpp
+index 8a1d8b3f7..4dec77e9c 100644
+--- a/OREData/ored/marketdata/inflationcurve.cpp
++++ b/OREData/ored/marketdata/inflationcurve.cpp
+@@ -201,7 +201,7 @@ InflationCurve::InflationCurve(Date asof, InflationCurveSpec spec, const Loader&
+     }
+ }
+ 
+-bool InflationCurve::deriveYYfromZC(const ext::shared_ptr<ore::data::InflationCurveConfig>& config,
++bool InflationCurve::deriveYYfromZC(const QuantLib::ext::shared_ptr<ore::data::InflationCurveConfig>& config,
+                                     ore::data::InflationCurveSpec& spec, const ore::data::Loader& loader,
+                                     QuantLib::Date& asof) const {
+     auto quotes = config->segments().front().quotes();
+diff --git a/OREData/ored/marketdata/inflationcurve.hpp b/OREData/ored/marketdata/inflationcurve.hpp
+index 2b64ffae8..38ecfc8d8 100644
+--- a/OREData/ored/marketdata/inflationcurve.hpp
++++ b/OREData/ored/marketdata/inflationcurve.hpp
+@@ -91,7 +91,7 @@ private:
+     QuantLib::ext::shared_ptr<Seasonality> buildSeasonality(Date asof, const Loader& loader,
+                                                             const QuantLib::ext::shared_ptr<InflationCurveConfig>& config) const;
+ 
+-    bool deriveYYfromZC(const ext::shared_ptr<ore::data::InflationCurveConfig>& config,
++    bool deriveYYfromZC(const QuantLib::ext::shared_ptr<ore::data::InflationCurveConfig>& config,
+                         ore::data::InflationCurveSpec& spec, const ore::data::Loader& loader, QuantLib::Date& asof) const;
+ 
+     QuantLib::Handle<QuantLib::Quote>
+diff --git a/OREData/ored/portfolio/bondutils.cpp b/OREData/ored/portfolio/bondutils.cpp
+index 5c575775a..738289335 100644
+--- a/OREData/ored/portfolio/bondutils.cpp
++++ b/OREData/ored/portfolio/bondutils.cpp
+@@ -160,7 +160,7 @@ StructuredSecurityId::StructuredSecurityId(const std::string& securityId, const
+ }
+ 
+ std::pair<QuantLib::Date, QuantLib::Date>
+-BondFutureUtils::deduceDates(const ext::shared_ptr<BondFutureReferenceDatum>& refData) {
++BondFutureUtils::deduceDates(const QuantLib::ext::shared_ptr<BondFutureReferenceDatum>& refData) {
+     Date expiry, settlement;
+     if (!refData->bondFutureData().lastTrading.empty())
+         expiry = parseDate(refData->bondFutureData().lastTrading);
+diff --git a/OREData/ored/portfolio/bondutils.hpp b/OREData/ored/portfolio/bondutils.hpp
+index 630bc6cfb..d7e6370d5 100644
+--- a/OREData/ored/portfolio/bondutils.hpp
++++ b/OREData/ored/portfolio/bondutils.hpp
+@@ -108,7 +108,7 @@ struct BondFutureUtils {
+     enum BondFutureType { ShortTenorUS, LongTenorUS };
+ 
+     static std::pair<QuantLib::Date, QuantLib::Date>
+-    deduceDates(const ext::shared_ptr<BondFutureReferenceDatum>& refData);
++    deduceDates(const QuantLib::ext::shared_ptr<BondFutureReferenceDatum>& refData);
+ 
+     static std::pair<QuantLib::Date, QuantLib::Date>
+     deduceDates(const std::string& currency, const std::string& contractMonth, const std::string& rootDateStr,
+diff --git a/OREData/ored/portfolio/builders/callablebond.cpp b/OREData/ored/portfolio/builders/callablebond.cpp
+index c2013dc82..9a22513ce 100644
+--- a/OREData/ored/portfolio/builders/callablebond.cpp
++++ b/OREData/ored/portfolio/builders/callablebond.cpp
+@@ -60,7 +60,7 @@ QuantLib::Handle<QuantExt::LGM> CallableBondLgmEngineBuilder::model(const std::s
+ 
+     auto floatSpreadMapping = parseFloatSpreadMapping(modelParameter("FloatSpreadMapping", {}, false, "proRata"));
+ 
+-    auto data = ext::make_shared<IrLgmData>();
++    auto data = QuantLib::ext::make_shared<IrLgmData>();
+ 
+     // check for allowed calibration / bermudan strategy settings
+     std::vector<std::pair<CalibrationType, CalibrationStrategy>> validCalPairs = {
+diff --git a/OREData/ored/portfolio/builders/capfloorediborleg.cpp b/OREData/ored/portfolio/builders/capfloorediborleg.cpp
+index 7b3ec6a48..af066e668 100644
+--- a/OREData/ored/portfolio/builders/capfloorediborleg.cpp
++++ b/OREData/ored/portfolio/builders/capfloorediborleg.cpp
+@@ -30,10 +30,10 @@ namespace data {
+ 
+ namespace {
+ template <class T>
+-ext::shared_ptr<FloatingRateCouponPricer>
+-getEngine(const std::string& index, const ext::shared_ptr<Market>& market, const std::string& configuration,
++QuantLib::ext::shared_ptr<FloatingRateCouponPricer>
++getEngine(const std::string& index, const QuantLib::ext::shared_ptr<Market>& market, const std::string& configuration,
+           const bool zeroVolatility, const std::string& timingAdjustmentStr, const Real correlationValue,
+-          std::map<string, ext::shared_ptr<FloatingRateCouponPricer>>& engines) {
++          std::map<string, QuantLib::ext::shared_ptr<FloatingRateCouponPricer>>& engines) {
+ 
+     std::string ccyCode = parseIborIndex(index)->currency().code();
+     Handle<YieldTermStructure> yts = market->discountCurve(ccyCode, configuration);
+@@ -59,7 +59,7 @@ getEngine(const std::string& index, const ext::shared_ptr<Market>& market, const
+ }
+ } // namespace
+ 
+-ext::shared_ptr<FloatingRateCouponPricer> CapFlooredIborLegEngineBuilder::engineImpl(const std::string& index) {
++QuantLib::ext::shared_ptr<FloatingRateCouponPricer> CapFlooredIborLegEngineBuilder::engineImpl(const std::string& index) {
+     return getEngine<BlackIborCouponPricer>(index, market_, configuration(MarketContext::pricing),
+                                             parseBool(engineParameter("ZeroVolatility", {}, false, "false")),
+                                             engineParameter("TimingAdjustment", {}, false, "Black76"),
+@@ -67,7 +67,7 @@ ext::shared_ptr<FloatingRateCouponPricer> CapFlooredIborLegEngineBuilder::engine
+                                             engines_);
+ }
+ 
+-ext::shared_ptr<FloatingRateCouponPricer>
++QuantLib::ext::shared_ptr<FloatingRateCouponPricer>
+ CapFlooredInterpolatedIborLegEngineBuilder::engineImpl(const std::string& index) {
+     return getEngine<QuantExt::BlackInterpolatedIborCouponPricer>(
+         index, market_, configuration(MarketContext::pricing),
+diff --git a/OREData/ored/portfolio/callablebond.cpp b/OREData/ored/portfolio/callablebond.cpp
+index 0fdc4b564..ae1c9c6f0 100644
+--- a/OREData/ored/portfolio/callablebond.cpp
++++ b/OREData/ored/portfolio/callablebond.cpp
+@@ -136,7 +136,7 @@ XMLNode* CallableBondData::toXML(XMLDocument& doc) const {
+ }
+ 
+ void CallableBondData::populateFromBondReferenceData(
+-    const ext::shared_ptr<ore::data::ReferenceDataManager>& referenceData) {
++    const QuantLib::ext::shared_ptr<ore::data::ReferenceDataManager>& referenceData) {
+ 
+     QL_REQUIRE(!bondData_.securityId().empty(),
+                "CallableBondData::populateFromBondReferenceData(): no security id given");
+@@ -144,13 +144,13 @@ void CallableBondData::populateFromBondReferenceData(
+         DLOG("could not get CallableBondReferenceDatum for name " << bondData_.securityId()
+                                                                   << " leave data in trade unchanged");
+     } else {
+-        auto bondRefData = ext::dynamic_pointer_cast<CallableBondReferenceDatum>(
++        auto bondRefData = QuantLib::ext::dynamic_pointer_cast<CallableBondReferenceDatum>(
+             referenceData->getData(CallableBondReferenceDatum::TYPE, bondData_.securityId()));
+         QL_REQUIRE(bondRefData, "could not cast to CallableBondReferenceDatum, this is unexpected");
+         DLOG("Got CallableBondReferenceDatum for name " << bondData_.securityId()
+                                                         << " overwrite empty elements in trade");
+         bondData_.populateFromBondReferenceData(
+-            ext::make_shared<BondReferenceDatum>(bondData_.securityId(), bondRefData->bondData()));
++            QuantLib::ext::make_shared<BondReferenceDatum>(bondData_.securityId(), bondRefData->bondData()));
+         if (!callData_.initialised()) {
+             DLOG("overwrite CallData from reference data")
+             callData_ = bondRefData->callData();
+@@ -175,7 +175,7 @@ XMLNode* CallableBond::toXML(XMLDocument& doc) const {
+ }
+ 
+ std::map<AssetClass, std::set<std::string>>
+-CallableBond::underlyingIndices(const ext::shared_ptr<ReferenceDataManager>& referenceDataManager) const {
++CallableBond::underlyingIndices(const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceDataManager) const {
+     data_ = originalData_;
+     data_.populateFromBondReferenceData(referenceDataManager);
+     std::map<AssetClass, std::set<std::string>> result;
+@@ -250,7 +250,7 @@ void CallableBondTrsUnderlyingBuilder::updateUnderlying(
+ }
+ 
+ 
+-void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engineFactory) {
++void CallableBond::build(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>& engineFactory) {
+     DLOG("CallableBond::build() called for trade " << id());
+ 
+     // ISDA taxonomy: same as for Bond applies here too
+@@ -259,7 +259,8 @@ void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engine
+     additionalData_["isdaSubProduct"] = string("");
+     additionalData_["isdaTransaction"] = string("");
+ 
+-    auto builder = ext::dynamic_pointer_cast<CallableBondEngineBuilder>(engineFactory->builder("CallableBond"));
++    auto builder =
++        QuantLib::ext::dynamic_pointer_cast<CallableBondEngineBuilder>(engineFactory->builder("CallableBond"));
+     QL_REQUIRE(builder, "CallableBond::build(): could not cast to CallableBondBuilder, this is unexpected");
+ 
+     data_ = originalData_;
+@@ -270,18 +271,21 @@ void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engine
+     ore::data::Bond underlyingBond(Envelope(), data_.bondData());
+     underlyingBond.build(engineFactory);
+     requiredFixings_.addData(underlyingBond.requiredFixings());
+-    auto qlUnderlyingBond = ext::dynamic_pointer_cast<QuantLib::Bond>(underlyingBond.instrument()->qlInstrument());
++    auto qlUnderlyingBond =
++        QuantLib::ext::dynamic_pointer_cast<QuantLib::Bond>(underlyingBond.instrument()->qlInstrument());
+     QL_REQUIRE(qlUnderlyingBond,
+                "CallableBond::build(): internal error, could not cast underlying bond to QuantLib::Bond");
+     auto qlUnderlyingBondCoupons = qlUnderlyingBond->cashflows();
+     qlUnderlyingBondCoupons.erase(
+         std::remove_if(qlUnderlyingBondCoupons.begin(), qlUnderlyingBondCoupons.end(),
+-                       [](ext::shared_ptr<CashFlow> c) { return ext::dynamic_pointer_cast<Coupon>(c) == nullptr; }),
++                                                 [](QuantLib::ext::shared_ptr<CashFlow> c) {
++                                                     return QuantLib::ext::dynamic_pointer_cast<Coupon>(c) == nullptr;
++                                                 }),
+         qlUnderlyingBondCoupons.end());
+ 
+     // get open end date replacement from vanilla builder to handle perpetuals
+ 
+-    ext::shared_ptr<EngineBuilder> vanillaBuilder = engineFactory->builder("Bond");
++    QuantLib::ext::shared_ptr<EngineBuilder> vanillaBuilder = engineFactory->builder("Bond");
+     QL_REQUIRE(builder, "CallableBond::build(): internal error, vanilla builder is null");
+     std::string openEndDateStr = vanillaBuilder->modelParameter("OpenEndDateReplacement", {}, false, "");
+     Date openEndDateReplacement = getOpenEndDateReplacement(openEndDateStr, parseCalendar(data_.bondData().calendar()));
+@@ -302,7 +306,7 @@ void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engine
+     // get the last relevant date of the convertible bond, this is used as the last calibration date for the model
+     Date lastDate = qlUnderlyingBond->maturityDate();
+ 
+-    auto qlInstr = ext::make_shared<QuantExt::CallableBond>(
++    auto qlInstr = QuantLib::ext::make_shared<QuantExt::CallableBond>(
+         qlUnderlyingBond->settlementDays(), qlUnderlyingBond->calendar(), qlUnderlyingBond->issueDate(),
+         qlUnderlyingBondCoupons, callData, putData);
+     qlInstr->setPricingEngine(builder->engine(id(), data_.bondData().currency(), data_.bondData().creditCurveId(),
+@@ -314,7 +318,7 @@ void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engine
+ 
+     // set up other trade member variables
+ 
+-    instrument_ = ext::make_shared<VanillaInstrument>(qlInstr, multiplier);
++    instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(qlInstr, multiplier);
+     npvCurrency_ = notionalCurrency_ = data_.bondData().currency();
+     maturity_ = qlUnderlyingBond->maturityDate();
+     notional_ = qlUnderlyingBond->notional() * data_.bondData().bondNotional();
+@@ -323,8 +327,8 @@ void CallableBond::build(const ext::shared_ptr<ore::data::EngineFactory>& engine
+     legPayers_ = {data_.bondData().isPayer()};
+ }
+ 
+-BondBuilder::Result CallableBondBuilder::build(const ext::shared_ptr<EngineFactory>& engineFactory,
+-                                               const ext::shared_ptr<ReferenceDataManager>& referenceData,
++BondBuilder::Result CallableBondBuilder::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
++                                               const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceData,
+                                                const std::string& securityId) const {
+     static long id = 0;
+     CallableBondData data(BondData(securityId, 1.0));
+@@ -334,7 +338,7 @@ BondBuilder::Result CallableBondBuilder::build(const ext::shared_ptr<EngineFacto
+     bond->build(engineFactory);
+ 
+     QL_REQUIRE(bond->instrument(), "CallableBondBuilder: constructed bond is null, this is unexpected");
+-    auto qlBond = ext::dynamic_pointer_cast<QuantLib::Bond>(bond->instrument()->qlInstrument());
++    auto qlBond = QuantLib::ext::dynamic_pointer_cast<QuantLib::Bond>(bond->instrument()->qlInstrument());
+ 
+     QL_REQUIRE(
+         qlBond,
+diff --git a/OREData/ored/portfolio/callablebond.hpp b/OREData/ored/portfolio/callablebond.hpp
+index 41b8180e2..166f2e73c 100644
+--- a/OREData/ored/portfolio/callablebond.hpp
++++ b/OREData/ored/portfolio/callablebond.hpp
+@@ -83,7 +83,7 @@ public:
+     void fromXML(ore::data::XMLNode* node) override;
+     ore::data::XMLNode* toXML(ore::data::XMLDocument& doc) const override;
+ 
+-    void populateFromBondReferenceData(const ext::shared_ptr<ore::data::ReferenceDataManager>& referenceData);
++    void populateFromBondReferenceData(const QuantLib::ext::shared_ptr<ore::data::ReferenceDataManager>& referenceData);
+ 
+ private:
+     ore::data::BondData bondData_;
+@@ -101,13 +101,13 @@ public:
+     CallableBond(const Envelope& env, const CallableBondData& data)
+         : Trade("CallableBond", env), originalData_(data), data_(data) {}
+ 
+-    void build(const ext::shared_ptr<ore::data::EngineFactory>&) override;
++    void build(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>&) override;
+     void fromXML(XMLNode* node) override;
+     XMLNode* toXML(XMLDocument& doc) const override;
+ 
+     //! Add underlying Bond names
+     std::map<AssetClass, std::set<std::string>>
+-    underlyingIndices(const ext::shared_ptr<ReferenceDataManager>& referenceDataManager = nullptr) const override;
++    underlyingIndices(const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceDataManager = nullptr) const override;
+ 
+     const CallableBondData& data() const { return data_; }
+     const BondData& bondData() const { return data_.bondData(); }
+@@ -136,8 +136,8 @@ struct CallableBondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
+ };
+ 
+ struct CallableBondBuilder : public BondBuilder {
+-    Result build(const ext::shared_ptr<EngineFactory>& engineFactory,
+-                 const ext::shared_ptr<ReferenceDataManager>& referenceData,
++    Result build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
++                 const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceData,
+                  const std::string& securityId) const override;
+ };
+ 
+diff --git a/OREData/ored/report/inmemoryreport.hpp b/OREData/ored/report/inmemoryreport.hpp
+index 0409672e2..ce84de2e3 100644
+--- a/OREData/ored/report/inmemoryreport.hpp
++++ b/OREData/ored/report/inmemoryreport.hpp
+@@ -27,6 +27,7 @@
+ #include <ored/report/report.hpp>
+ #include <ql/errors.hpp>
+ #include <tuple>
++#include <algorithm>
+ #include <vector>
+ #include <map>
+ 
+diff --git a/OREData/ored/utilities/log.cpp b/OREData/ored/utilities/log.cpp
+index 822ecd3d7..bde5d533d 100644
+--- a/OREData/ored/utilities/log.cpp
++++ b/OREData/ored/utilities/log.cpp
+@@ -554,7 +554,7 @@ string JSONMessage::jsonify(const QuantLib::ext::any& obj) {
+     }
+ }
+ 
+-#if defined(__GNUC__) or defined(__clang__)
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+ static std::string formatStacktrace(const boost::stacktrace::stacktrace& st) {
+     std::string result;
+     int count = 0;
+@@ -581,7 +581,7 @@ StructuredMessage::StructuredMessage(const Category& category, const Group& grou
+     data_["message"] = message;
+ 
+     // Retrieve stacktrace captured at the point the exception was thrown
+-#if defined(__GNUC__) or defined(__clang__)
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+     if (ore::data::Log::instance().mask() >= ORE_DEBUG) {
+         data_["stacktrace"] = formatStacktrace(qlLastStacktrace);
+     }
+diff --git a/OREData/ored/utilities/log.hpp b/OREData/ored/utilities/log.hpp
+index 8bb3240d2..62daae8ce 100644
+--- a/OREData/ored/utilities/log.hpp
++++ b/OREData/ored/utilities/log.hpp
+@@ -462,7 +462,7 @@ public:
+     void setMask(unsigned mask) {
+         boost::unique_lock<boost::shared_mutex> lock(mutex());
+         mask_ = mask;
+-#if defined(__GNUC__) or defined(__clang__)
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+         qlStoreStacktrace = mask_ >= ORE_DEBUG;
+ #endif
+     }
+diff --git a/OREData/ored/utilities/osutils.cpp b/OREData/ored/utilities/osutils.cpp
+index f17663166..109b9a7d8 100644
+--- a/OREData/ored/utilities/osutils.cpp
++++ b/OREData/ored/utilities/osutils.cpp
+@@ -51,10 +51,11 @@
+ 
+ #if defined(_WIN32) || defined(_WIN64)
+ #include <boost/version.hpp>
+-#if BOOST_VERSION > 106500
++#if BOOST_VERSION > 106500 && !defined(_DEBUG)
+ #include <boost/stacktrace.hpp>
+ #endif
+ #else
++
+ #include <execinfo.h>
+ #include <signal.h>
+ #endif
+@@ -370,7 +371,7 @@ void dumpStacktrace() {
+ 
+     // we overload st here...
+ #if defined(_WIN32) || defined(_WIN64)
+-#if BOOST_VERSION > 106500
++#if BOOST_VERSION > 106500 && !defined(_DEBUG)
+     boost::stacktrace::stacktrace st = boost::stacktrace::stacktrace();
+     unsigned st_size = st.size();
+ #else
+diff --git a/QuantExt/CMakeLists.txt b/QuantExt/CMakeLists.txt
+index 0b49c1d91..150bbe22e 100644
+--- a/QuantExt/CMakeLists.txt
++++ b/QuantExt/CMakeLists.txt
+@@ -1,3 +1,9 @@
++SET(EIGEN3_INCLUDE_DIR "C:/System/eigen-3.3.9")
++list(APPEND CMAKE_MODULE_PATH "C:/System/eigen-3.3.9/cmake")
++find_package (Eigen3 3.3 MODULE)
++include_directories(${EIGEN3_INCLUDE_DIR})
++add_compile_definitions(ORE_USE_EIGEN)
++
+ add_subdirectory("qle")
+ if (ORE_BUILD_DOC AND Doxygen_FOUND)
+     add_subdirectory("doc")
+diff --git a/QuantExt/qle/auto_link.hpp b/QuantExt/qle/auto_link.hpp
+index 91dd1b42d..a30da7c9b 100644
+--- a/QuantExt/qle/auto_link.hpp
++++ b/QuantExt/qle/auto_link.hpp
+@@ -24,12 +24,16 @@
+ #ifdef _DLL
+ #if defined(_DEBUG)
+ #define QE_LIB_RT_OPT "-gd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define QE_LIB_RT_OPT "-rd"
+ #else
+ #define QE_LIB_RT_OPT
+ #endif
+ #else
+ #if defined(_DEBUG)
+ #define QE_LIB_RT_OPT "-sgd"
++#elif defined(ORE_LIB_RELWITHDEBINFO)
++#define QE_LIB_RT_OPT "-srd"
+ #else
+ #define QE_LIB_RT_OPT "-s"
+ #endif
+diff --git a/QuantExt/test/hwpiecewiseparametrization.cpp b/QuantExt/test/hwpiecewiseparametrization.cpp
+index 2b00c3745..c8c47bd7f 100644
+--- a/QuantExt/test/hwpiecewiseparametrization.cpp
++++ b/QuantExt/test/hwpiecewiseparametrization.cpp
+@@ -179,8 +179,8 @@ BOOST_AUTO_TEST_CASE(testPiecewiseAsConstant) {
+     auto piecewiseModel = Handle<HwModel>(
+         ext::make_shared<HwModel>(piecewiseParams, IrModel::Measure::BA, HwModel::Discretization::Euler, false));
+ 
+-    ext::shared_ptr<PricingEngine> hwConstantEngine = ext::make_shared<AnalyticHwSwaptionEngine>(constantModel, ts);
+-    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
++    ext::shared_ptr<PricingEngine> hwConstantEngine = QuantLib::ext::make_shared<AnalyticHwSwaptionEngine>(constantModel, ts);
++    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = QuantLib::ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
+ 
+     swaptionConstant->setPricingEngine(hwConstantEngine);
+     swaptionPiecewise->setPricingEngine(hwPiecewiseEngine);
+@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstant, *boost::unit_test::disabled()) {
+     auto piecewiseModel = Handle<HwModel>(
+         ext::make_shared<HwModel>(piecewiseParams, IrModel::Measure::BA, HwModel::Discretization::Euler, false));
+ 
+-    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
++    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = QuantLib::ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
+ 
+     swaption->setPricingEngine(hwPiecewiseEngine);
+     Real price = swaption->NPV();
+diff --git a/cmake/commonSettings.cmake b/cmake/commonSettings.cmake
+index 588c7fb2e..acfdd0655 100644
+--- a/cmake/commonSettings.cmake
++++ b/cmake/commonSettings.cmake
+@@ -38,16 +38,16 @@ include(GNUInstallDirs)
+ 
+ include(${CMAKE_CURRENT_LIST_DIR}/writeAll.cmake)
+ 
+-option(ORE_BUILD_DOC "Build documentation" ON)
+-option(ORE_BUILD_EXAMPLES "Build examples" ON)
+-option(ORE_BUILD_TESTS "Build test suite" ON)
++option(ORE_BUILD_DOC "Build documentation" OFF)
++option(ORE_BUILD_EXAMPLES "Build examples" OFF)
++option(ORE_BUILD_TESTS "Build test suite" OFF)
+ option(ORE_BUILD_APP "Build app" ON)
+-option(ORE_BUILD_SWIG "Build ORE Python" ON)
++option(ORE_BUILD_SWIG "Build ORE Python" OFF)
+ option(MSVC_LINK_DYNAMIC_RUNTIME "Link against dynamic runtime" ON)
+ option(MSVC_PARALLELBUILD "Use flag /MP" ON)
+ option(QL_USE_PCH "Use precompiled headers" OFF)
+ option(ORE_PYTHON_INTEGRATION "Build ORE with Python Integration" OFF)
+-option(ORE_USE_ZLIB "Use compression for boost::iostreams" ON)
++option(ORE_USE_ZLIB "Use compression for boost::iostreams" OFF)
+ option(ORE_MULTITHREADING_CPU_AFFINITY "Set cpu affinitity in multithreaded calculations" OFF)
+ option(ORE_ENABLE_PARALLEL_UNIT_TEST_RUNNER "Enable the parallel unit test runner" OFF)
+ option(ORE_ENABLE_OPENCL "Enable OpenCL" OFF)
+@@ -138,6 +138,11 @@ if(MSVC)
+         $<$<BOOL:${MSVC_PARALLELBUILD}>:/MP>
+     )
+ 
++    # Boost.uBLAS vector_sparse.hpp leaves _ITERATOR_DEBUG_LEVEL expanding to an undefined macro once it has been
++    # included, so STL headers that are first included afterwards (e.g. <span> via <ranges>) fail to compile with
++    # recent MSVC STL versions. Include <ranges> (and thereby <span>) up front so they are already processed.
++    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FIranges>")
++
+     add_compile_definitions(
+         _SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING
+         _SILENCE_CXX17_OLD_ALLOCATOR_MEMBERS_DEPRECATION_WARNING
+@@ -150,7 +155,14 @@ if(MSVC)
+         /LARGEADDRESSAWARE
+     )
+ 
++    # lets the ORE auto_link.hpp headers select the "rd" library name tag
++    add_compile_definitions("$<$<CONFIG:RelWithDebInfo>:ORE_LIB_RELWITHDEBINFO>")
++
+ else()
++
++    add_compiler_flag("-ftls-model=global-dynamic" useTLSglobaldynamicCompilerFlag)
++    add_linker_flag("-ftls-model=global-dynamic" useTLSglobaldynamicLinkerFlag)
++
+     if (NOT DEFINED BUILD_SHARED_LIBS)
+         set(BUILD_SHARED_LIBS ON)
+     endif()
+@@ -232,10 +244,12 @@ set(Boost_NO_WARN_NEW_VERSIONS ON)
+ 
+ # Find Boost components.
+ list(APPEND BOOST_COMPONENT_LIST filesystem serialization timer log iostreams thread program_options)
++# stacktrace_basic is not linked by any ORE target and boost/stacktrace.hpp works header-only,
++# so do not insist on it (e.g. MinGW Boost builds do not ship it).
+ if(NOT MSVC)
+-    list(APPEND BOOST_COMPONENT_LIST stacktrace_basic)
++    set(BOOST_OPTIONAL_COMPONENT_LIST stacktrace_basic)
+ endif()
+-find_package(Boost REQUIRED COMPONENTS ${BOOST_COMPONENT_LIST})
++find_package(Boost REQUIRED COMPONENTS ${BOOST_COMPONENT_LIST} OPTIONAL_COMPONENTS ${BOOST_OPTIONAL_COMPONENT_LIST})
+ 
+ if (MSVC)
+     if(Boost_VERSION_STRING LESS 1.84.0)
+@@ -243,6 +257,11 @@ if (MSVC)
+         add_compile_definitions(_WIN32_WINNT=0x0601)
+         add_compile_definitions(BOOST_USE_WINAPI_VERSION=0x0601)
+     endif()
++else()
++    find_package(Boost)
++        add_compile_definitions(_WINVER=0x0A00)
++        add_compile_definitions(_WIN32_WINNT=0x0A00)
++        add_compile_definitions(BOOST_USE_WINAPI_VERSION=0x0A00)
+ endif()
+ 
+ # workaround when building with boost 1.81, see https://github.com/boostorg/phoenix/issues/111
+@@ -264,15 +283,18 @@ if (MSVC)
+     endif()
+     set(DEBUG_POSTFIX ${DEBUG_POSTFIX}-mt)
+     set(RELEASE_POSTFIX ${RELEASE_POSTFIX}-mt)
++    set(RELWITHDEBINFO_POSTFIX ${RELEASE_POSTFIX})
+     if (MSVC_LINK_DYNAMIC_RUNTIME)
+         set(DEBUG_POSTFIX ${DEBUG_POSTFIX}-gd)
++        set(RELWITHDEBINFO_POSTFIX ${RELWITHDEBINFO_POSTFIX}-rd)
+     else()
+         set(DEBUG_POSTFIX ${DEBUG_POSTFIX}-sgd)
+         set(RELEASE_POSTFIX ${RELEASE_POSTFIX}-s)
++        set(RELWITHDEBINFO_POSTFIX ${RELWITHDEBINFO_POSTFIX}-srd)
+     endif()
+     set(CMAKE_DEBUG_POSTFIX ${DEBUG_POSTFIX})
+     set(CMAKE_RELEASE_POSTFIX ${RELEASE_POSTFIX})
+-    set(CMAKE_RELWITHDEBINFO_POSTFIX ${RELEASE_POSTFIX})
++    set(CMAKE_RELWITHDEBINFO_POSTFIX ${RELWITHDEBINFO_POSTFIX})
+     set(CMAKE_MINSIZEREL_POSTFIX ${RELEASE_POSTFIX})
+ endif()
+ 

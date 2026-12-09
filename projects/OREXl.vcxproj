@@ -1,0 +1,259 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+   <ProjectConfiguration Include="relWithDebInfo|x64">
+      <Configuration>relWithDebInfo</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+   </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{B243708A-4CD1-4F7C-BA4A-C5205E3D16DF}</ProjectGuid>
+    <RootNamespace>OREXl</RootNamespace>
+    <ProjectName>OREXl</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v145</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset>v145</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</IntDir>
+    <IncludePath Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IncludePath)</IncludePath>
+    <LibraryPath Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(LibraryPath)</LibraryPath>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</LinkIncremental>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.xll</TargetExt>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</IntDir>
+    <IncludePath Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">$(IncludePath)</IncludePath>
+    <LibraryPath Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">$(LibraryPath)</LibraryPath>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">true</LinkIncremental>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">.xll</TargetExt>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)build\$(ProjectName)\$(Configuration)\</IntDir>
+    <IncludePath Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IncludePath)</IncludePath>
+    <LibraryPath Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(LibraryPath)</LibraryPath>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.xll</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WIN64;_DEBUG;_XL;_SCL_SECURE_NO_WARNINGS;CONFIGURATION="$(Configuration)";BOOST_BIND_GLOBAL_PLACEHOLDERS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/MP9 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <SupportJustMyCode>true</SupportJustMyCode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>xlcall32.lib;QuantLib-x64-mt-gd.lib;QuantExt-x64-mt-gd.lib;OREData-x64-mt-gd.lib;OREAnalytics-x64-mt-gd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).xll</OutputFile>
+      <AdditionalLibraryDirectories>$(SolutionDir)/src/Data/ExcelLink/$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ModuleDefinitionFile>$(SolutionDir)/src/OREXl.def</ModuleDefinitionFile>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WIN64;_XL;_SCL_SECURE_NO_WARNINGS;CONFIGURATION="$(Configuration)";BOOST_BIND_GLOBAL_PLACEHOLDERS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/MP9 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <SupportJustMyCode>true</SupportJustMyCode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>xlcall32.lib;QuantLib-x64-mt.lib;QuantExt-x64-mt-rd.lib;OREData-x64-mt-rd.lib;OREAnalytics-x64-mt-rd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).xll</OutputFile>
+      <AdditionalLibraryDirectories>$(SolutionDir)/src/Data/ExcelLink/$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ModuleDefinitionFile>$(SolutionDir)/src/OREXl.def</ModuleDefinitionFile>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WIN64;_XL;_SECURE_SCL=0;CONFIGURATION="$(Configuration)";BOOST_BIND_GLOBAL_PLACEHOLDERS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+      <MultiProcessorCompilation>false</MultiProcessorCompilation>
+      <AdditionalOptions>/MP9 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>xlcall32.lib;QuantLib-x64-mt.lib;QuantExt-x64-mt.lib;OREData-x64-mt.lib;OREAnalytics-x64-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).xll</OutputFile>
+      <AdditionalLibraryDirectories>$(SolutionDir)/src/Data/ExcelLink/$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <IgnoreAllDefaultLibraries>false</IgnoreAllDefaultLibraries>
+      <IgnoreSpecificDefaultLibraries>%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <ModuleDefinitionFile>$(SolutionDir)/src/OREXl.def</ModuleDefinitionFile>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <AdditionalOptions>/LTCG %(AdditionalOptions)</AdditionalOptions>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <PreBuildEvent>
+      <Command>
+      </Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\Data\Data.cpp" />
+    <ClCompile Include="..\src\Data\DataObject.cpp" />
+    <ClCompile Include="..\src\Data\ExcelLink\EasyXLL.cpp" />
+    <ClCompile Include="..\src\Data\ExcelLink\ExcelLink.cpp" />
+    <ClCompile Include="..\src\Data\ExcelLink\OperUtils.cpp" />
+    <ClCompile Include="..\src\Data\ExcelLink\VariantUtils.cpp" />
+    <ClCompile Include="..\src\Data\KeyID.cpp" />
+    <ClCompile Include="..\src\Data\ObjectContainer.cpp" />
+    <ClCompile Include="..\src\Data\ResultData.cpp" />
+    <ClCompile Include="..\src\Data\Variant.cpp" />
+    <ClCompile Include="..\src\Data\VariantConverter.cpp" />
+    <ClCompile Include="..\src\Data\VariantReport.cpp" />
+    <ClCompile Include="..\src\Data\XML.cpp" />
+    <ClCompile Include="..\src\Interface\ExcelInterface.cpp" />
+    <ClCompile Include="..\src\Interface\Functions.cpp" />
+    <ClCompile Include="..\src\Data\Specification.cpp" />
+    <ClCompile Include="..\src\Interface\GenericInterface.cpp" />
+    <ClCompile Include="..\src\Interface\VBAInterface.cpp" />
+    <ClCompile Include="..\src\ORE.cpp" />
+    <ClCompile Include="..\src\OREIntegration.cpp" />
+    <ClCompile Include="..\src\Query\QueryCalendar.cpp" />
+    <ClCompile Include="..\src\Query\QueryNumerics.cpp" />
+    <ClCompile Include="..\src\Query\QueryORE.cpp" />
+    <ClCompile Include="..\src\Query\QueryTemplate.cpp" />
+    <ClCompile Include="..\src\Query\QueryYieldCurve.cpp" />
+    <ClCompile Include="..\src\RunPython.cpp" />
+    <ClCompile Include="..\src\Traits\Traits.cpp" />
+    <ClCompile Include="..\src\Utilities\Definitions.cpp" />
+    <ClCompile Include="..\src\Utilities\Exception.cpp" />
+    <ClCompile Include="..\src\Query\Query.cpp" />
+    <ClCompile Include="..\src\Utilities\Utilities.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\Data\Data.h" />
+    <ClInclude Include="..\src\Data\DataObject.h" />
+    <ClInclude Include="..\src\Data\ExcelLink\EasyXLL.h" />
+    <ClInclude Include="..\src\Data\ExcelLink\ExcelLink.h" />
+    <ClInclude Include="..\src\Data\ExcelLink\OperType.h" />
+    <ClInclude Include="..\src\Data\ExcelLink\OperUtils.h" />
+    <ClInclude Include="..\src\Data\ExcelLink\VariantUtils.h" />
+    <ClInclude Include="..\src\Data\KeyID.h" />
+    <ClInclude Include="..\src\Data\ObjectContainer.h" />
+    <ClInclude Include="..\src\Data\ResultData.h" />
+    <ClInclude Include="..\src\Data\Variant.h" />
+    <ClInclude Include="..\src\Data\VariantConverter.h" />
+    <ClInclude Include="..\src\Data\VariantReport.h" />
+    <ClInclude Include="..\src\Data\XML.h" />
+    <ClInclude Include="..\src\Interface\ExcelInterface.h" />
+    <ClInclude Include="..\src\Interface\Functions.h" />
+    <ClInclude Include="..\src\Data\Specification.h" />
+    <ClInclude Include="..\src\Interface\GenericInterface.h" />
+    <ClInclude Include="..\src\ORE.h" />
+    <ClInclude Include="..\src\Query\QueryORE.h" />
+    <ClInclude Include="..\src\Query\QueryTemplate.h" />
+    <ClInclude Include="..\src\Query\QueryYieldCurve.h" />
+    <ClInclude Include="..\src\RunPython.h" />
+    <ClInclude Include="..\src\Traits\Traits.h" />
+    <ClInclude Include="..\src\Utilities\Utilities.h" />
+    <CustomBuildStep Include="..\src\Data\ExcelLink\Variant.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='relWithDebInfo|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+    </CustomBuildStep>
+    <ClInclude Include="..\src\Interface\VBAInterface.h" />
+    <ClInclude Include="..\src\Query\QueryCalendar.h" />
+    <ClInclude Include="..\src\Query\QueryNumerics.h" />
+    <ClInclude Include="..\src\Utilities\Definitions.h" />
+    <ClInclude Include="..\src\Utilities\Exception.h" />
+    <ClInclude Include="..\src\Query\Query.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\src\OREXl.def" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

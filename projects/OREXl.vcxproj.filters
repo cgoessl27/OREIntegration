@@ -1,0 +1,207 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Data">
+      <UniqueIdentifier>{8925459a-6c61-4fd2-9232-af359a74339a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Data\ExcelLink">
+      <UniqueIdentifier>{8357de47-9252-4c68-aaa6-6b954fd4ee96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utilities">
+      <UniqueIdentifier>{39e74081-1d39-41ca-908b-8d81eb3b4d3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Query">
+      <UniqueIdentifier>{93174031-d70e-460e-9cfe-0a746e87df55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Traits">
+      <UniqueIdentifier>{5f246fea-4fdb-4d45-b639-3fcfd0f6c333}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\Interface\ExcelInterface.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Interface\Functions.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\Specification.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Definitions.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Exception.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\Query.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\QueryNumerics.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Interface\VBAInterface.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\EasyXLL.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\ExcelLink.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\QueryCalendar.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\OperUtils.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ExcelLink\VariantUtils.cpp">
+      <Filter>Data\ExcelLink</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Utilities.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\QueryORE.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\VariantConverter.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\VariantReport.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\QueryYieldCurve.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\XML.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ObjectContainer.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\ResultData.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\Data.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\DataObject.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\KeyID.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Interface\GenericInterface.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Query\QueryTemplate.cpp">
+      <Filter>Query</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Traits\Traits.cpp">
+      <Filter>Traits</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\ORE.cpp" />
+    <ClCompile Include="..\src\RunPython.cpp" />
+    <ClCompile Include="..\src\OREIntegration.cpp" />
+    <ClCompile Include="..\src\Data\Variant.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\Interface\ExcelInterface.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Interface\Functions.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\Specification.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Definitions.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Exception.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\Query.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\QueryNumerics.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Interface\VBAInterface.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\VariantUtils.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\EasyXLL.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\ExcelLink.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\OperUtils.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\QueryCalendar.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ExcelLink\OperType.h">
+      <Filter>Data\ExcelLink</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Utilities.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\QueryORE.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\VariantConverter.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\VariantReport.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\QueryYieldCurve.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\XML.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\KeyID.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ObjectContainer.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\ResultData.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\Data.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\DataObject.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Interface\GenericInterface.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Query\QueryTemplate.h">
+      <Filter>Query</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Traits\Traits.h">
+      <Filter>Traits</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\RunPython.h" />
+    <ClInclude Include="..\src\ORE.h" />
+    <ClInclude Include="..\src\Data\Variant.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\src\OREXl.def" />
+  </ItemGroup>
+</Project>

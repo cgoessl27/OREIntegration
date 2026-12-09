@@ -1,0 +1,87 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 231576f1a..ba84ceb0c 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -66,9 +66,9 @@ option(QL_USE_PCH "Use precompiled headers" OFF)
+ option(QL_USE_DISPOSABLE "Use the Disposable class template. Not needed for C++11" OFF)
+ option(QL_USE_INDEXED_COUPON "Use indexed coupons instead of par coupons" OFF)
+ option(QL_USE_STD_ANY "Use std::any instead of boost::any" ON)
+-option(QL_USE_STD_CLASSES "Enable all QL_USE_STD_ options" OFF)
++option(QL_USE_STD_CLASSES "Enable all QL_USE_STD_ options" ON)
+ option(QL_USE_STD_OPTIONAL "Use std::optional instead of boost::optional" ON)
+-option(QL_USE_STD_SHARED_PTR "Use standard smart pointers instead of Boost ones" OFF)
++option(QL_USE_STD_SHARED_PTR "Use standard smart pointers instead of Boost ones" ON)
+ set(QL_EXTERNAL_SUBDIRECTORIES "" CACHE STRING "Optional list of external source directories to be added to the build (semicolon-separated)")
+ # set -lpapi here
+ set(QL_EXTRA_LINK_LIBRARIES "" CACHE STRING "Optional extra link libraries to add to QuantLib")
+diff --git a/ql/errors.cpp b/ql/errors.cpp
+index 134540541..c72e1443d 100644
+--- a/ql/errors.cpp
++++ b/ql/errors.cpp
+@@ -100,7 +100,7 @@ namespace QuantLib {
+     const char* Error::what() const noexcept { return message_->c_str(); }
+ }
+ 
+-#if defined(__GNUC__) or defined(__clang__)
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+ // this is exclusively written from Log::setMask(), no synchronization necessary here
+ bool qlStoreStacktrace = false;
+ thread_local boost::stacktrace::stacktrace qlLastStacktrace;
+diff --git a/ql/errors.hpp b/ql/errors.hpp
+index 952b92634..b5c8f0140 100644
+--- a/ql/errors.hpp
++++ b/ql/errors.hpp
+@@ -33,7 +33,13 @@
+ #include <sstream>
+ #include <string>
+ 
+-#if defined(__GNUC__) or defined(__clang__)
++// capturing a stacktrace on throw interposes __cxa_throw via dlsym(RTLD_NEXT), which needs a POSIX dynamic linker
++// (not available on Windows, including MinGW)
++#if (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32)
++#define QL_STORE_STACKTRACE_ON_THROW
++#endif
++
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+ #define BOOST_STACKTRACE_GNU_SOURCE_NOT_REQUIRED
+ #include <boost/stacktrace.hpp>
+ #include <dlfcn.h>
+@@ -146,7 +152,7 @@ QL_MULTILINE_ASSERTION_END
+ 
+ 
+ /*! intercept exceptions when building with gcc or clang */
+-#if defined(__GNUC__) or defined(__clang__)
++#ifdef QL_STORE_STACKTRACE_ON_THROW
+ extern bool qlStoreStacktrace;
+ extern thread_local boost::stacktrace::stacktrace qlLastStacktrace;
+ extern "C" {
+diff --git a/ql/patterns/observable.hpp b/ql/patterns/observable.hpp
+index 7eb126173..694677c1f 100644
+--- a/ql/patterns/observable.hpp
++++ b/ql/patterns/observable.hpp
+@@ -41,9 +41,9 @@ FOR A PARTICULAR PURPOSE.  See the license for more details.
+ namespace std {
+ 
+     template<typename T>
+-    struct hash<boost::shared_ptr<T>> {
+-        std::size_t operator()(const boost::shared_ptr<T>& ptr) const noexcept {
+-            return std::hash<typename boost::shared_ptr<T>::element_type*>()(ptr.get());
++    struct hash<QuantLib::ext::shared_ptr<T>> {
++        std::size_t operator()(const QuantLib::ext::shared_ptr<T>& ptr) const noexcept {
++            return std::hash<typename QuantLib::ext::shared_ptr<T>::element_type*>()(ptr.get());
+         }
+     };
+ 
+diff --git a/ql/userconfig.hpp b/ql/userconfig.hpp
+index fe4d048f8..9cca09c9f 100644
+--- a/ql/userconfig.hpp
++++ b/ql/userconfig.hpp
+@@ -141,7 +141,7 @@
+    access and can cause segmentation faults.
+ */
+ #ifndef QL_USE_STD_SHARED_PTR
+-//#    define QL_USE_STD_SHARED_PTR
++#    define QL_USE_STD_SHARED_PTR
+ #endif
+ 
+ /* If defined, `Null` will be implemented as a template function.

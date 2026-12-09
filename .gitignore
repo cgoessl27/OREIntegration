@@ -1,0 +1,85 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[xX]64/
+[xX]86/
+[Aa][Rr][Mm]64/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebugPublic/
+[Rr]eleases/
+build/
+out/
+
+.svn/
+
+# Visual Studio cache/options
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# IntelliSense
+*.VC.db
+*.VC.opendb
+*.ipch
+
+# Visual Studio profiler
+*.psess
+*.vsp
+*.vspx
+
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+
+# Generated logs
+*.log
+*.tlog
+
+# Temporary files
+*.tmp
+*.temp
+
+# C++ intermediate files
+*.obj
+*.iobj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.exp
+*.lib
+
+# Executables
+*.exe
+*.dll
+
+# CMake (if used)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# NuGet
+packages/
+*.nupkg
+
+# ReSharper
+_ReSharper*/
+*.DotSettings.user
+
+# Visual Studio Code
+.vscode/
+
+# CLion
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Python
+__pycache__/

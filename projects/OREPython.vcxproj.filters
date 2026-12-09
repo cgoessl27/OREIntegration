@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Data">
+      <UniqueIdentifier>{a70f66e1-eb73-4522-8cbd-0cc73d61c371}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utilities">
+      <UniqueIdentifier>{e2c61d33-032b-4ea6-8b46-38e4ff650e39}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{04264078-2aea-4ec8-8f74-b314c1fcecb9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Traits">
+      <UniqueIdentifier>{98d15632-d3dd-4918-b578-87db2609607b}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\Data\Specification.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Exception.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Utilities\Utilities.cpp">
+      <Filter>Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Interface\PyInterface.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\OREPython.cpp" />
+    <ClCompile Include="..\src\Traits\Traits.cpp">
+      <Filter>Traits</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Data\Variant.cpp">
+      <Filter>Data</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\Data\Specification.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Utilities.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Utilities\Exception.h">
+      <Filter>Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Interface\PyInterface.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\OREPython.h" />
+    <ClInclude Include="..\src\Traits\Traits.h">
+      <Filter>Traits</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Data\Variant.h">
+      <Filter>Data</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\src\OREPython.def" />
+  </ItemGroup>
+</Project>
